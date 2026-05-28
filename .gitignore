@@ -1,0 +1,27 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs and local output
+*.log
+logs/
+tmp/
+temp/
+
+# Extension packages
+*.crx
+*.pem
+*.zip
+dist/
+build/
+release/
+
+# Dependencies, if tooling is added later
+node_modules/

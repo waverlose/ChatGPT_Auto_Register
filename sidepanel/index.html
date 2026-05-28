@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>ChatGPT-Register</title>
+  <style>
+    :root {
+      --bg: #18181b;
+      --surface: #27272a;
+      --surface-2: #303035;
+      --border: #3f3f46;
+      --text: #a1a1aa;
+      --text-bright: #e4e4e7;
+      --text-dim: #71717a;
+      --accent: #e4e4e7;
+      --success: #22c55e;
+      --success-dim: rgba(34,197,94,0.12);
+      --warning: #f59e0b;
+      --warning-dim: rgba(245,158,11,0.12);
+      --danger: #ef4444;
+      --danger-dim: rgba(239,68,68,0.12);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .header {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header h1 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .header p {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .status-dot.running { background: var(--success); }
+    .status-dot.paused { background: var(--warning); }
+    .status-dot.success { background: var(--success); }
+    .status-dot.error { background: var(--danger); }
+    .status-text { font-size: 12px; color: var(--text-bright); font-weight: 500; }
+    .status-round { font-size: 11px; color: var(--text-dim); }
+
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      margin-bottom: 10px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--text-bright);
+      width: 0%;
+      transition: width 0.4s ease;
+      border-radius: 2px;
+    }
+
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .email-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      min-height: 34px;
+      display: flex;
+      align-items: center;
+      color: var(--text-bright);
+    }
+    .email-box.empty { color: var(--text-dim); }
+
+    .form-group { margin-bottom: 8px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+    .form-group select,
+    .form-group input[type="text"],
+    .form-group input[type="number"] {
+      width: 100%;
+      padding: 7px 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-group select:focus,
+    .form-group input:focus {
+      border-color: var(--text-dim);
+    }
+    .form-group select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0l4 6 4-6z' fill='%2371717a'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
+    .form-row { display: flex; gap: 6px; }
+    .form-row input { flex: 1; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.12s, color 0.12s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--border);
+      color: var(--text-bright);
+    }
+    .btn:active:not(:disabled) {
+      filter: brightness(0.9);
+    }
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--text-bright);
+      color: var(--bg);
+      border-color: var(--text-bright);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #fff;
+      color: var(--bg);
+    }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+    }
+    .btn-success:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+    .btn-danger:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-warning {
+      background: var(--warning);
+      color: #000;
+      border-color: var(--warning);
+    }
+    .btn-warning:hover:not(:disabled) {
+      filter: brightness(1.1);
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+      color: var(--text-bright);
+    }
+    .btn-sm { width: auto; padding: 6px 12px; }
+    .btn-group { display: flex; gap: 6px; margin-bottom: 6px; }
+    .btn-group:last-child { margin-bottom: 0; }
+    .btn-group .btn { flex: 1; }
+
+    .nodes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+    }
+    .node-btn {
+      padding: 8px 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 11px;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .node-step { font-size: 10px; opacity: 0.5; }
+    .node-title { font-weight: 500; font-size: 11px; }
+    .node-btn.active {
+      border-color: var(--text-dim);
+      background: var(--surface-2);
+      color: var(--text-bright);
+    }
+    .node-btn.active .node-step { opacity: 0.7; }
+    .node-btn.completed {
+      border-color: var(--success);
+      background: var(--success-dim);
+      color: var(--success);
+    }
+    .node-btn.completed .node-step { opacity: 0.5; color: var(--success); }
+
+    .result-section { display: none; }
+    .result-item {
+      background: var(--bg);
+      border-left: 2px solid var(--success);
+      padding: 6px 10px;
+      margin-bottom: 4px;
+    }
+    .result-item:last-child { margin-bottom: 0; }
+    .result-label { font-size: 10px; color: var(--text-dim); }
+    .result-value { font-size: 12px; font-family: 'SF Mono', 'Consolas', monospace; color: var(--text-bright); }
+
+    .log-container {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      height: 180px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+    .log-container::-webkit-scrollbar { width: 6px; }
+    .log-container::-webkit-scrollbar-track { background: var(--bg); }
+    .log-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .log-entry { margin-bottom: 0; }
+    .log-time { color: var(--text-dim); }
+    .log-info { color: var(--text-dim); }
+    .log-ok { color: var(--success); }
+    .log-warn { color: var(--warning); }
+    .log-error { color: var(--danger); }
+
+    .help-text { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>ChatGPT Auto Register</h1>
+    <p>自动注册工具 v1.0.0</p>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-left">
+      <div class="status-dot" id="statusDot"></div>
+      <span class="status-text" id="statusText">就绪</span>
+    </div>
+    <span class="status-round" id="statusRound"></span>
+  </div>
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">注册邮箱（Duck）</div>
+    <div class="email-box empty" id="duckEmail">点击下方按钮读取</div>
+    <button class="btn btn-primary" id="btnFetchDuck">获取 Duck 邮箱</button>
+    <div class="help-text">自动读取已登录的 Duck 邮箱</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">接收验证码邮箱</div>
+    <div class="form-group">
+      <select id="receiveMailType">
+        <option value="163">163 邮箱</option>
+        <option value="qq">QQ 邮箱</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" id="btnOpenMailbox">打开邮箱</button>
+    <div class="help-text">自动打开已登录的邮箱页面</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">密码</div>
+    <div class="form-group">
+      <div class="form-row">
+        <input type="text" id="password" placeholder="输入密码">
+        <button class="btn btn-secondary btn-sm" id="btnGenPwd">随机</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">注册进度</div>
+    <div class="nodes-grid">
+      <div class="node-btn" id="node-1"><div class="node-step">1</div><div class="node-title">打开官网</div></div>
+      <div class="node-btn" id="node-2"><div class="node-step">2</div><div class="node-title">提交邮箱</div></div>
+      <div class="node-btn" id="node-3"><div class="node-step">3</div><div class="node-title">填写密码</div></div>
+      <div class="node-btn" id="node-4"><div class="node-step">4</div><div class="node-title">获取验证码</div></div>
+      <div class="node-btn" id="node-5"><div class="node-step">5</div><div class="node-title">填写信息</div></div>
+      <div class="node-btn" id="node-6"><div class="node-step">6</div><div class="node-title">注册成功</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">运行控制</div>
+    <div class="form-group">
+      <label>运行轮数</label>
+      <input type="number" id="totalRuns" value="1" min="1" max="100">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-success" id="btnStart">开始</button>
+      <button class="btn btn-warning" id="btnPause" disabled>暂停</button>
+      <button class="btn btn-danger" id="btnStop" disabled>停止</button>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btnContinue">继续下一步</button>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary" id="btnReset">重置</button>
+      <button class="btn btn-secondary" id="btnClear">清空日志</button>
+    </div>
+  </div>
+
+  <div class="section result-section" id="resultSection">
+    <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+      <span>注册结果</span>
+      <button class="btn btn-sm btn-primary" id="btnCopyResults" style="width:auto;padding:4px 10px;font-size:11px;">复制邮箱</button>
+    </div>
+    <div id="resultList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">日志</div>
+    <div class="log-container" id="logContainer"></div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
